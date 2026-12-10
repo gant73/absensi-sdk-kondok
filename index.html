@@ -81,9 +81,17 @@
 
     <div id="result" class="hidden">
       <p>QR Code berhasil dibaca.</p>
-      <a id="processButton" class="button">
-        PROSES ABSENSI
-      </a>
+      <form id="attendanceForm"
+      method="POST"
+      target="_blank"
+      action="https://script.google.com/macros/s/AKfycbxLLMv6OO3Mts34nDPOoFfjSrWnQp0KPQtO2ZOTrt3IYIKjFI73Yc7nEl-kWwuuoCs_/exec">
+
+  <input type="hidden" name="token" id="tokenInput">
+
+  <button class="button" type="submit">
+    PROSES ABSENSI
+  </button>
+</form>
       <button class="button" onclick="scanAgain()">
         SCAN KARTU LAIN
       </button>
@@ -134,7 +142,7 @@
       const target =
         SCRIPT_URL + "?token=" + encodeURIComponent(token);
 
-      document.getElementById("processButton").href = target;
+      document.getElementById("tokenInput").value = token;
 
       document.getElementById("reader").classList.add("hidden");
       document.getElementById("result").classList.remove("hidden");
