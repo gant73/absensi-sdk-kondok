@@ -1,0 +1,180 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Absensi QR - SDK Kondok</title>
+
+  <script src="https://unpkg.com/html5-qrcode"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: Arial, sans-serif;
+      background: #f1f5f9;
+      color: #1e293b;
+    }
+
+    .container {
+      max-width: 500px;
+      margin: 20px auto;
+      padding: 22px;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 4px 18px #00000012;
+    }
+
+    h2 { text-align: center; color: #14532d; }
+    p { text-align: center; line-height: 1.5; }
+
+    #reader {
+      width: 100%;
+      margin: 20px auto;
+    }
+
+    #status {
+      padding: 12px;
+      border-radius: 8px;
+      background: #e2e8f0;
+      text-align: center;
+      margin: 15px 0;
+    }
+
+    .button {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      margin-top: 12px;
+      border: 0;
+      border-radius: 8px;
+      background: #15803d;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      text-decoration: none;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .hidden { display: none; }
+
+    .note {
+      font-size: 12px;
+      color: #64748b;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h2>ABSENSI SISWA</h2>
+    <p><strong>SD KATOLIK KONDOK</strong></p>
+    <p>Arahkan kamera ke QR Code pada kartu identitas siswa.</p>
+
+    <div id="status">Menyiapkan kamera...</div>
+
+    <div id="reader"></div>
+
+    <div id="result" class="hidden">
+      <p>QR Code berhasil dibaca.</p>
+      <a id="processButton" class="button">
+        PROSES ABSENSI
+      </a>
+      <button class="button" onclick="scanAgain()">
+        SCAN KARTU LAIN
+      </button>
+    </div>
+
+    <p class="note">
+      Sistem Absensi Digital SDK Kondok
+    </p>
+  </div>
+
+  <script>
+    const SCRIPT_URL =
+      "https://script.google.com/macros/s/AKfycbxLLMv6OO3Mts34nDPOoFfjSrWnQp0KPQtO2ZOTrt3IYIKjFI73Yc7nEl-kWwuuoCs_/exec";
+
+    let scanner = null;
+    let scanned = false;
+
+    function getToken(qrText) {
+      const text = String(qrText || "").trim();
+
+      // Jika QR berisi URL, ambil parameter token.
+      try {
+        const url = new URL(text);
+        const token = url.searchParams.get("token");
+        if (token) return token;
+      } catch (e) {}
+
+      // Jika QR berisi token langsung.
+      return text;
+    }
+
+    function onScanSuccess(decodedText) {
+      if (scanned) return;
+
+      const token = getToken(decodedText);
+
+      if (!token) {
+        document.getElementById("status").textContent =
+          "Token QR tidak ditemukan.";
+        return;
+      }
+
+      scanned = true;
+
+      document.getElementById("status").textContent =
+        "QR berhasil dibaca. Tekan tombol untuk mencatat absensi.";
+
+      const target =
+        SCRIPT_URL + "?token=" + encodeURIComponent(token);
+
+      document.getElementById("processButton").href = target;
+
+      document.getElementById("reader").classList.add("hidden");
+      document.getElementById("result").classList.remove("hidden");
+
+      if (scanner) {
+        scanner.clear().catch(function() {});
+      }
+    }
+
+    function scanAgain() {
+      window.location.reload();
+    }
+
+    function startScanner() {
+      if (typeof Html5QrcodeScanner === "undefined") {
+        document.getElementById("status").textContent =
+          "Pustaka pemindai gagal dimuat. Periksa koneksi internet.";
+        return;
+      }
+
+      scanner = new Html5QrcodeScanner(
+        "reader",
+        {
+          fps: 10,
+          qrbox: { width: 250, height: 250 },
+          rememberLastUsedCamera: true
+        },
+        false
+      );
+
+      scanner.render(
+        onScanSuccess,
+        function(error) {}
+      );
+
+      document.getElementById("status").textContent =
+        "Izinkan akses kamera jika diminta.";
+    }
+
+    startScanner();
+  </script>
+</body>
+</html>
