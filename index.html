@@ -123,8 +123,28 @@
       return text;
     }
 
-    function onScanSuccess(decodedText) {
-      if (scanned) return;
+    
+function onScanSuccess(decodedText) {
+  if (scanned) return;
+
+  const token = getToken(decodedText);
+
+  if (!token) {
+    document.getElementById("status").textContent =
+      "Token QR tidak ditemukan.";
+    return;
+  }
+
+  scanned = true;
+
+  document.getElementById("status").textContent =
+    "QR terbaca. Absensi sedang dicatat...";
+
+  document.getElementById("tokenInput").value = token;
+
+  document.getElementById("attendanceForm").submit();
+}
+
 
       const token = getToken(decodedText);
 
