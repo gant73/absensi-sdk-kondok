@@ -125,12 +125,19 @@ function getToken(qrText) {
 }
 
 let scanLock = false;
+let responseTimer = null;
+
 window.addEventListener("message", function(event) {
   const data = event.data;
 
   if (!data || data.type !== "ABSENSI_RESULT") return;
 
   const status = document.getElementById("status");
+
+  if (responseTimer) {
+    clearTimeout(responseTimer);
+    responseTimer = null;
+  }
 
   if (data.success) {
     status.textContent =
@@ -144,13 +151,19 @@ window.addEventListener("message", function(event) {
       " | " + data.message;
   }
 
-  responseTimer = setTimeout(function () {
   scanLock = false;
+});
 
-  document.getElementById("status").textContent =
-    "Server belum memberikan respons. Silakan coba pindai kembali.";
+function onScanSuccess(decodedText) {
+  if (scanLock) return;
 
-}, 10000);
+  const token = getToken(decodedText);
+
+  if (!token) {
+    document.getElementById("status").textContent =
+      "Token QR tidak ditemukan.";
+    return;
+  }
 
   scanLock = true;
 
@@ -161,14 +174,14 @@ window.addEventListener("message", function(event) {
 
   document.getElementById("attendanceForm").submit();
 
-  responseTimer = setTimeout(function () {
-  scanLock = false;
+  responseTimer = setTimeout(function() {
+    scanLock = false;
 
-  document.getElementById("status").textContent =
-    "Server belum memberikan respons. Silakan coba pindai kembali.";
+    document.getElementById("status").textContent =
+      "Server belum memberikan respons. Silakan coba pindai kembali.";
 
-}, 10000);
-
+  }, 10000);
+}
 
 function scanAgain() {
   window.location.reload();
