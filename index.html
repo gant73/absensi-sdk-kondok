@@ -154,15 +154,6 @@ function onScanSuccess(decodedText) {
   }, 2500);
 }
 
-  scanned = true;
-
-  document.getElementById("status").textContent =
-    "QR terbaca. Absensi sedang dicatat...";
-
-  document.getElementById("tokenInput").value = token;
-
-  document.getElementById("attendanceForm").submit();
-}
 
 function scanAgain() {
   window.location.reload();
