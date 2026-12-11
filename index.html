@@ -81,17 +81,19 @@
 
     <div id="result" class="hidden">
       <p>QR Code berhasil dibaca.</p>
-      <form id="attendanceForm"
-      method="POST"
+      <iframe name="attendanceFrame" id="attendanceFrame"
+        style="display:none;"></iframe>
 
+<form id="attendanceForm"
+      method="POST"
+      target="attendanceFrame"
       action="https://script.google.com/macros/s/AKfycbxLLMv6OO3Mts34nDPOoFfjSrWnQp0KPQtO2ZOTrt3IYIKjFI73Yc7nEl-kWwuuoCs_/exec">
 
   <input type="hidden" name="token" id="tokenInput">
 
-  <button class="button" type="submit">
-    PROSES ABSENSI
-  </button>
 </form>
+
+<div id="scanMessage"></div>
       <button class="button" onclick="scanAgain()">
         SCAN KARTU LAIN
       </button>
@@ -122,8 +124,10 @@ function getToken(qrText) {
   return text;
 }
 
+let scanLock = false;
+
 function onScanSuccess(decodedText) {
-  if (scanned) return;
+  if (scanLock) return;
 
   const token = getToken(decodedText);
 
@@ -132,6 +136,23 @@ function onScanSuccess(decodedText) {
       "Token QR tidak ditemukan.";
     return;
   }
+
+  scanLock = true;
+
+  document.getElementById("status").textContent =
+    "QR terbaca. Absensi sedang dicatat...";
+
+  document.getElementById("tokenInput").value = token;
+
+  document.getElementById("attendanceForm").submit();
+
+  setTimeout(function () {
+    scanLock = false;
+
+    document.getElementById("status").textContent =
+      "Silakan pindai kartu siswa berikutnya.";
+  }, 2500);
+}
 
   scanned = true;
 
