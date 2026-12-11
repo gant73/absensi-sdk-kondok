@@ -103,27 +103,25 @@
   </div>
 
   <script>
-    const SCRIPT_URL =
-      "https://script.google.com/macros/s/AKfycbxLLMv6OO3Mts34nDPOoFfjSrWnQp0KPQtO2ZOTrt3IYIKjFI73Yc7nEl-kWwuuoCs_/exec";
-
-    let scanner = null;
-    let scanned = false;
-
-    function getToken(qrText) {
-      const text = String(qrText || "").trim();
-
-      // Jika QR berisi URL, ambil parameter token.
-      try {
-        const url = new URL(text);
-        const token = url.searchParams.get("token");
-        if (token) return token;
-      } catch (e) {}
-
-      // Jika QR berisi token langsung.
-      return text;
-    }
-
     
+const SCRIPT_URL =
+  "https://script.google.com/macros/s/AKfycbxLLMv6OO3Mts34nDPOoFfjSrWnQp0KPQtO2ZOTrt3IYIKjFI73Yc7nEl-kWwuuoCs_/exec";
+
+let scanner = null;
+let scanned = false;
+
+function getToken(qrText) {
+  const text = String(qrText || "").trim();
+
+  try {
+    const url = new URL(text);
+    const token = url.searchParams.get("token");
+    if (token) return token;
+  } catch (e) {}
+
+  return text;
+}
+
 function onScanSuccess(decodedText) {
   if (scanned) return;
 
@@ -145,64 +143,41 @@ function onScanSuccess(decodedText) {
   document.getElementById("attendanceForm").submit();
 }
 
+function scanAgain() {
+  window.location.reload();
+}
 
-      const token = getToken(decodedText);
+function startScanner() {
+  const status = document.getElementById("status");
 
-      if (!token) {
-        document.getElementById("status").textContent =
-          "Token QR tidak ditemukan.";
-        return;
-      }
+  if (typeof Html5QrcodeScanner === "undefined") {
+    status.textContent =
+      "Pustaka pemindai gagal dimuat. Periksa internet.";
+    return;
+  }
 
-      scanned = true;
+  scanner = new Html5QrcodeScanner(
+    "reader",
+    {
+      fps: 10,
+      qrbox: { width: 250, height: 250 },
+      rememberLastUsedCamera: true
+    },
+    false
+  );
 
-      document.getElementById("status").textContent =
-        "QR berhasil dibaca. Tekan tombol untuk mencatat absensi.";
+  scanner.render(
+    onScanSuccess,
+    function(error) {}
+  );
 
-      const target =
-        SCRIPT_URL + "?token=" + encodeURIComponent(token);
+  status.textContent =
+    "Pilih kamera dan tekan Start Scanning.";
+}
 
-      document.getElementById("tokenInput").value = token;
+startScanner();
+</script>
 
-      document.getElementById("reader").classList.add("hidden");
-      document.getElementById("result").classList.remove("hidden");
-
-      if (scanner) {
-        scanner.clear().catch(function() {});
-      }
-    }
-
-    function scanAgain() {
-      window.location.reload();
-    }
-
-    function startScanner() {
-      if (typeof Html5QrcodeScanner === "undefined") {
-        document.getElementById("status").textContent =
-          "Pustaka pemindai gagal dimuat. Periksa koneksi internet.";
-        return;
-      }
-
-      scanner = new Html5QrcodeScanner(
-        "reader",
-        {
-          fps: 10,
-          qrbox: { width: 250, height: 250 },
-          rememberLastUsedCamera: true
-        },
-        false
-      );
-
-      scanner.render(
-        onScanSuccess,
-        function(error) {}
-      );
-
-      document.getElementById("status").textContent =
-        "Izinkan akses kamera jika diminta.";
-    }
-
-    startScanner();
   </script>
 </body>
 </html>
