@@ -125,17 +125,32 @@ function getToken(qrText) {
 }
 
 let scanLock = false;
+window.addEventListener("message", function(event) {
+  const data = event.data;
 
-function onScanSuccess(decodedText) {
-  if (scanLock) return;
+  if (!data || data.type !== "ABSENSI_RESULT") return;
 
-  const token = getToken(decodedText);
+  const status = document.getElementById("status");
 
-  if (!token) {
-    document.getElementById("status").textContent =
-      "Token QR tidak ditemukan.";
-    return;
+  if (data.success) {
+    status.textContent =
+      "BERHASIL: " + data.nama +
+      " | Kelas " + data.kelas +
+      " | " + data.message;
+  } else {
+    status.textContent =
+      "INFORMASI: " + data.nama +
+      " | Kelas " + data.kelas +
+      " | " + data.message;
   }
+
+  responseTimer = setTimeout(function () {
+  scanLock = false;
+
+  document.getElementById("status").textContent =
+    "Server belum memberikan respons. Silakan coba pindai kembali.";
+
+}, 10000);
 
   scanLock = true;
 
@@ -146,13 +161,13 @@ function onScanSuccess(decodedText) {
 
   document.getElementById("attendanceForm").submit();
 
-  setTimeout(function () {
-    scanLock = false;
+  responseTimer = setTimeout(function () {
+  scanLock = false;
 
-    document.getElementById("status").textContent =
-      "Silakan pindai kartu siswa berikutnya.";
-  }, 2500);
-}
+  document.getElementById("status").textContent =
+    "Server belum memberikan respons. Silakan coba pindai kembali.";
+
+}, 10000);
 
 
 function scanAgain() {
